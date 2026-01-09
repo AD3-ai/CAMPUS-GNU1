@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마이페이지 - 경상국립대학교 서포터즈</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <header>
+        <h1>마이페이지</h1>
+        <a href="../index.html" class="button-link-header">처음으로</a>
+    </header>
+    <main>
+        <section id="calendar-section">
+            <h2><a href="https://www.gnu.ac.kr/main/ps/schdul/selectSchdulMainList.do?mi=1084" target="_blank">학사일정 캘린더</a></h2>
+
+            <div class="calendar-controls">
+                <div class="controls-left">
+                    <button id="prev-btn">&lt;</button>
+                    <div class="view-switcher">
+                        <button id="week-view-btn" class="active">주</button>
+                        <button id="month-view-btn">월</button>
+                    </div>
+                </div>
+                <span id="current-date-display"></span>
+                <div class="controls-right">
+                    <button id="next-btn">&gt;</button>
+                </div>
+            </div>
+
+            <div id="calendar-container"></div>
+
+            <div class="add-schedule">
+                <h3>내 일정 추가하기</h3>
+                <input type="date" id="schedule-date">
+                <div class="time-picker-group">
+                    <label>시작</label>
+                    <div class="time-picker">
+                        <select id="start-ampm"><option value="오전">오전</option><option value="오후">오후</option></select>
+                        <select id="start-hour"></select>
+                        <select id="start-minute"></select>
+                    </div>
+                </div>
+                <div class="time-picker-group">
+                    <label>종료</label>
+                    <div class="time-picker">
+                        <select id="end-ampm"><option value="오전">오전</option><option value="오후">오후</option></select>
+                        <select id="end-hour"></select>
+                        <select id="end-minute"></select>
+                    </div>
+                </div>
+                <input type="text" id="schedule-title" placeholder="일정 내용">
+                <button id="add-schedule-btn">추가</button>
+            </div>
+        </section>
+
+        <section id="scrap-section">
+            <h2>스크랩한 공지</h2>
+            <ul id="scrap-list" class="scrap-list">
+                <!-- JS가 스크랩 목록을 여기에 렌더링 -->
+            </ul>
+        </section>
+
+        <section id="d-day-section">
+            <h2>D-DAY</h2>
+            <ul id="d-day-list" class="d-day-list">
+                <!-- JS가 D-DAY 목록을 여기에 렌더링 -->
+            </ul>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2026 경상국립대학교 6조</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calendarContainer = document.getElementById('calendar-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const currentDateDisplay = document.getElementById('current-date-display');
+            const weekViewBtn = document.getElementById('week-view-btn');
+            const monthViewBtn = document.getElementById('month-view-btn');
+            const addBtn = document.getElementById('add-schedule-btn');
+            const scheduleDateInput = document.getElementById('schedule-date');
+            const scheduleTitleInput = document.getElementById('schedule-title');
+            const scrapList = document.getElementById('scrap-list');
+            const dDayList = document.getElementById('d-day-list');
+            const startAmPm = document.getElementById('start-ampm');
+            const startHour = document.getElementById('start-hour');
+            const startMinute = document.getElementById('start-minute');
+            const endAmPm = document.getElementById('end-ampm');
+            const endHour = document.getElementById('end-hour');
+            const endMinute = document.getElementById('end-minute');
+
+            let currentDate = new Date();
+            let currentView = 'week';
+            let allEvents = [];
+            let eventIdCounter = 0;
+
+            const ITEMS = [
+                { id:"gnu-club-job-2025", category:"동아리", title:"[진로취업] 2025학년도 GNU취업동아리 모집 안내", org:"경상국립대학교 진로취업지원실", region:"GNU", deadline:"", posted:"2025-03-18", tags:["GNU","취업동아리","지원금","스터디"], desc:"동일한 취업 목표 학생들이 동아리 결성 → 취업정보 공유/역량 강화. 활동지원금/스터디룸 등 지원(세부는 원문 확인).", link:"https://www.gnu.ac.kr/main/na/ntt/selectNttInfo.do?mi=&nttSn=2270854", source:"GNU 공식 공지" },
+                { id:"gnu-club-creative-2025", category:"동아리", title:"2025학년도 GNU 창의·융합동아리 모집 안내", org:"(학과 공지 예시) 경상국립대 세라믹공학과", region:"GNU", deadline:"", posted:"2025-05-16", tags:["GNU","창의융합","팀프로젝트","재학생"], desc:"재학생 팀 단위 참여형 프로그램(신청기간/요건/제출서류는 공지 원문 확인).", link:"https://ceramic.gnu.ac.kr/bbs/board.php?bo_table=sub5_2&wr_id=1679", source:"학과 공지(gnu.ac.kr 계열)" },
+                { id:"gnu-club-street-recruit-2025-2", category:"동아리", title:"2025-2학기 총동아리연합회 가두모집(학내 차량 통제) 안내", org:"경상국립대학교 학생과", region:"GNU", deadline:"2025-09-11", posted:"2025-09-09", tags:["GNU","동아리모집","가두모집","행사"], desc:"총동아리연합회 소속 동아리 부원 모집 홍보/체험 행사 관련 안내(행사일정/장소는 원문 참고).", link:"https://www.gnu.ac.kr/main/na/ntt/selectNttInfo.do?bbsId=1028&calAt=Y&mi=&nttSn=3376841", source:"GNU 공식 공지" },
+                { id:"gnu-club-union-2026", category:"동아리", title:"2026학년도 제42대 동아리연합회 집행부(또는 신입부원) 모집 안내", org:"경상국립대학교 동아리연합회(인스타그램 공지)", region:"GNU", deadline:"2026-01-09", posted:"2026-01-01", tags:["GNU","동아리연합회","모집"], desc:"모집기간 2026-01-01 ~ 2026-01-09(23:59) 표기(세부 역할/지원은 원문 확인).", link:"https://www.instagram.com/p/DRvxhrzEgkO/", source:"공식 SNS 공지" },
+                { id:"gnu-club-list", category:"동아리", title:"GNU 중앙동아리 목록(분과별 동아리 정보)", org:"경상국립대학교 누리집", region:"GNU", deadline:"", posted:"", tags:["GNU","중앙동아리","목록"], desc:"동아리명/분과/활동소개 등 확인용 페이지(모집은 각 동아리/공지로 확인).", link:"https://www.gnu.ac.kr/main/cm/cntnts/cntntsView.do?cntntsId=1181&mi=1335", source:"GNU 공식 페이지" },
+                { id:"intern-hf-2026h1", category:"인턴", title:"한국주택금융공사 2026 상반기 체험형 인턴 채용", org:"한국주택금융공사(HF)", region:"전국(공고 참고)", deadline:"2026-01-16", posted:"2025-12-31", tags:["공기업","체험형인턴","HF"], desc:"채용공고/직무기술서 등은 원문 확인.", link:"https://www.hf.go.kr/ko/sub05/sub05_07_03.do?articleNo=599643&mode=view&title=2026%EB%85%84%EB%8F%84+%EC%83%81%EB%B0%98%EA%B8%B0+%EC%B2%B4%ED%97%98%ED%98%95+%EC%9D%B8%ED%84%B4+%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0", source:"HF 공식 공고" },
+                { id:"contest-changbi-2026", category:"공모전", title:"2026 창비 스토리 공모전(안내)", org:"창비(안내 게시)", region:"-", deadline:"2026-02-01", posted:"", tags:["스토리","소설","상금"], desc:"세부 요강/제출 방식은 원문 확인.", link:"https://linkareer.com/activity/291941", source:"공모전 안내" },
+                { id:"support-kb-2026", category:"서포터즈", title:"KB국민은행 2026 상반기 청년 디지털 서포터즈 모집(안내)", org:"KB국민은행", region:"원문 참고", deadline:"2026-01-16", posted:"2026-01-06", tags:["금융","디지털","서포터즈"], desc:"지원 방식/혜택은 원문 확인.", link:"https://linkareer.com/activity/293218", source:"모집 안내" },
+                { id:"startup-bizinfo-2026", category:"창업", title:"2026년 초기창업패키지(딥테크 특화형) 창업기업 모집", org:"중소벤처기업부/창업진흥원(기업마당)", region:"전국", deadline:"2026-01-27", posted:"2026-01-07", tags:["초기창업","딥테크","지원"], desc:"신청기간/자격/접수는 원문 확인.", link:"https://www.bizinfo.go.kr/web/lay1/bbs/S1T12C128/AS/74/view.do?pblancId=PBLN_000000000117173", source:"기업마당" },
+                { id:"edu-work24-kdigital", category:"교육서비스", title:"Work24 K-디지털 아카데미(훈련 찾기/신청)", org:"고용24(Work24)", region:"과정별 상이", deadline:"", posted:"", tags:["KDT","국비","훈련"], desc:"과정/회차/지역은 원문에서 필터링해서 확인.", link:"https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6", source:"Work24" }
+            ];
+            const singleDayAcademicEvents = { '2026-02-25': ['[학부] 2025학년도 전기 학위수여식'], '2026-03-01': ['[학부] 1학기 개시일'], '2026-03-03': ['[학부] 입학식, 1학기 개강일(입학일)'], '2026-03-26': ['[학부] 1학기 수업일수 1/4선(복학신청마감일)'], '2026-04-06': ['[학부] 1학기 수업일수 1/3선'], '2026-04-22': ['[학부] 1학기 수업일수 1/2선(휴학신청마감일)'], '2026-05-13': ['[학부] 1학기 수업일수 2/3선'], '2026-05-21': ['[학부] 1학기 수업일수 3/4선'], '2026-06-19': ['[학부] 1학기 종강일'], '2026-08-25': ['[학부] 2025학년도 후기 학위수여식'], '2026-09-01': ['[학부] 2학기 개시일 및 개강일'], '2026-09-28': ['[학부] 2학기 수업일수 1/4선(복학신청마감일)'], '2026-10-08': ['[학부] 2학기 수업일수 1/3선'], '2026-10-20': ['[학부] 개교기념일'], '2026-10-28': ['[학부] 2학기 수업일수 1/2선(휴학신청마감일)'], '2026-11-16': ['[학부] 2학기 수업일수 2/3선'], '2026-11-24': ['[학부] 2학기 수업일수 3/4선'], '2026-12-21': ['[학부] 2학기 종강일'], };
+            const multiDayAcademicEvents = [ { start: '2025-12-23', end: '2026-02-28', title: '[학부] 2학기 동계방학' }, { start: '2025-12-23', end: '2026-01-16', title: '[학부] 동계계절학기' }, { start: '2025-12-23', end: '2026-01-19', title: '[학부] 동계특별학기' }, { start: '2026-01-07', end: '2026-01-13', title: '[학부] 2026학년도 전과 신청' }, { start: '2026-01-12', end: '2026-01-23', title: '[학부] 2025학년도 전기 수료유예 및 학사학위취득유예 신청' }, { start: '2026-01-14', end: '2026-01-23', title: '[학부] 2026학년도 1학기 복수(부)/연계/융합 전공 신청' }, { start: '2026-02-10', end: '2026-02-19', title: '[학부] 2026학년도 1학기 수강신청' }, { start: '2026-03-03', end: '2026-03-09', title: '[학부] 1학기 수강신청 확인 및 정정' }, { start: '2026-04-20', end: '2026-04-24', title: '[학부] 1학기 중감시험' }, { start: '2026-05-04', end: '2026-05-29', title: '[학부] 교육실습(사범대 및 교직이수자, 4주)' }, { start: '2026-05-13', end: '2026-05-14', title: '[학부] 오월 동아리 대축제' }, { start: '2026-06-04', end: '2026-06-11', title: '[학부] 2026학년도 2학기 재입학 신청기간' }, { start: '2026-06-08', end: '2026-06-12', title: '[학부] 1학기 휴업일 보강지정기간' }, { start: '2026-06-15', end: '2026-06-19', title: '[학부] 1학기 기말시험' }, { start: '2026-06-22', end: '2026-07-17', title: '[학부] 하계계절학기' }, { start: '2026-06-22', end: '2026-07-24', title: '[학부] 하계특별학기' }, { start: '2026-06-22', end: '2026-08-31', title: '[학부] 하계방학' }, { start: '2026-07-01', end: '2026-07-10', title: '[학부] 2026학년도 1학년 전과 신청' }, { start: '2026-07-13', end: '2026-07-24', title: '[학부] 2025학년도 후기 수료유예 및 학사학위 취득유예 신청' }, { start: '2026-07-14', end: '2026-07-23', title: '[학부] 2026학년도 2학기 복수(부)/연계/융합전공 신청' }, { start: '2026-08-07', end: '2026-08-13', title: '[학부] 2026학년도 2학기 수강신청' }, { start: '2026-08-25', end: '2026-08-28', title: '[학부] 2026학년도 2학기 재학생 등록금 납부' }, { start: '2026-09-01', end: '2026-09-07', title: '[학부] 2학기 수강신청 확인 및 정정' }, { start: '2026-10-06', end: '2026-10-08', title: '[학부] 개척대동제' }, { start: '2026-10-26', end: '2026-10-30', title: '[학부] 2학기 중간시험' }, { start: '2026-11-02', end: '2026-11-09', title: '[학부] 2027학년도 1학기 재입학 신청기간' }, { start: '2026-12-08', end: '2026-12-14', title: '[학부] 2학기 휴업일 보강지정기간' }, { start: '2026-12-15', end: '2026-12-21', title: '[학부] 2학기 기말시험' }, { start: '2026-12-22', end: '2027-01-22', title: '[학부] 동계특별학기' }, { start: '2026-12-22', end: '2027-02-28', title: '[학부] 2학기 동계방학' }, { start: '2026-12-23', end: '2027-01-18', title: '[학부] 동계계절학기' }, ];
+
+            function render() {
+                updateControls();
+                if (currentView === 'week') renderWeekTimelineView(currentDate);
+                else if (currentView === 'month') renderMonthView(currentDate);
+                renderDday();
+            }
+
+            function renderDday() {
+                dDayList.innerHTML = '';
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                let futureEvents = [];
+
+                // Collect 'My Schedule' events
+                allEvents.filter(e => e.type === 'user').forEach(e => {
+                    const eventDate = new Date(e.date);
+                    if (eventDate >= today) {
+                        futureEvents.push({ date: eventDate, title: e.title });
+                    }
+                });
+
+                // Collect academic events
+                Object.keys(singleDayAcademicEvents).forEach(dateStr => {
+                    const eventDate = new Date(dateStr);
+                    if (eventDate >= today) {
+                        singleDayAcademicEvents[dateStr].forEach(title => {
+                            futureEvents.push({ date: eventDate, title });
+                        });
+                    }
+                });
+                multiDayAcademicEvents.forEach(e => {
+                    const eventDate = new Date(e.start);
+                     if (eventDate >= today) {
+                        futureEvents.push({ date: eventDate, title: e.title });
+                    }
+                });
+
+                futureEvents
+                    .map(event => ({ ...event, dDay: Math.ceil((event.date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) }))
+                    .filter(event => event.dDay <= 10)
+                    .sort((a, b) => a.dDay - b.dDay)
+                    .forEach(event => {
+                        const dDayText = event.dDay === 0 ? 'D-DAY' : `D-${event.dDay}`;
+                        const li = document.createElement('li');
+                        li.innerHTML = `<span class="d-day-title">${event.title}</span><span class="d-day-value">${dDayText}</span>`;
+                        dDayList.appendChild(li);
+                    });
+            }
+
+            function updateControls() {
+                document.querySelectorAll('.view-switcher button').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`${currentView}-view-btn`).classList.add('active');
+                if (currentView === 'week') {
+                    const startOfWeek = new Date(currentDate); startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+                    const endOfWeek = new Date(startOfWeek); endOfWeek.setDate(startOfWeek.getDate() + 6);
+                    currentDateDisplay.textContent = `${startOfWeek.toLocaleDateString()} - ${endOfWeek.toLocaleDateString()}`;
+                } else {
+                    currentDateDisplay.textContent = `${currentDate.getFullYear()}년 ${currentDate.getMonth() + 1}월`;
+                }
+            }
+
+            function getEventsForDate(date) {
+                const yyyy_mm_dd = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                let events = [];
+                if (singleDayAcademicEvents[yyyy_mm_dd]) events = events.concat(singleDayAcademicEvents[yyyy_mm_dd].map(title => ({ title, type: 'academic' })));
+                multiDayAcademicEvents.forEach(event => {
+                    const startDate = new Date(event.start); startDate.setHours(0,0,0,0);
+                    const endDate = new Date(event.end); endDate.setHours(0,0,0,0);
+                    if (date >= startDate && date <= endDate) events.push({ title: event.title, type: 'academic' });
+                });
+                return events.concat(allEvents.filter(e => e.date === yyyy_mm_dd));
+            }
+
+            function renderWeekTimelineView(date) {
+                const startOfWeek = new Date(date); startOfWeek.setDate(date.getDate() - date.getDay());
+                let tableHtml = `<table class="timetable"><thead><tr><th>시간</th>`;
+                for(let i=0; i<7; i++) {
+                    const day = new Date(startOfWeek); day.setDate(startOfWeek.getDate() + i);
+                    tableHtml += `<th>${day.toLocaleDateString('ko-KR', { weekday: 'short' })}<br>${day.getMonth()+1}/${day.getDate()}</th>`;
+                }
+                tableHtml += `</tr></thead><tbody>`;
+                let allDayHtml = `<tr class="all-day-row"><td>종일</td>`;
+                for(let i=0; i<7; i++) {
+                    const day = new Date(startOfWeek); day.setDate(startOfWeek.getDate() + i);
+                    let cellHtml = '';
+                    getEventsForDate(day).filter(e => !e.startTime).forEach(e => cellHtml += `<div class="event ${e.type}">${e.title}</div>`);
+                    allDayHtml += `<td>${cellHtml}</td>`;
+                }
+                allDayHtml += `</tr>`;
+                tableHtml += allDayHtml;
+                for (let hour = 9; hour <= 22; hour++) {
+                    tableHtml += `<tr data-hour="${hour}"><td>${String(hour).padStart(2, '0')}:00</td>`;
+                    for (let day = 0; day < 7; day++) {
+                        const cellDate = new Date(startOfWeek); cellDate.setDate(startOfWeek.getDate() + day);
+                        let cellHtml = '';
+                        getEventsForDate(cellDate).filter(e => e.startTime && parseInt(e.startTime.split(':')[0]) === hour).forEach(e => {
+                            const startTotalMinutes = parseInt(e.startTime.split(':')[0]) * 60 + parseInt(e.startTime.split(':')[1]);
+                            const endTotalMinutes = parseInt(e.endTime.split(':')[0]) * 60 + parseInt(e.endTime.split(':')[1]);
+                            const duration = endTotalMinutes - startTotalMinutes;
+                            const height = (duration / 60) * 50;
+                            const top = (parseInt(e.startTime.split(':')[1]) / 60) * 50;
+                            cellHtml += `<div class="event user" data-id="${e.id}" style="top: ${top}px; height: ${height}px; position: absolute; left: 2px; right: 2px;">
+                                            <div class="user-event-wrapper"><span class="event-time">${e.displayTime}</span> ${e.title}<span class="delete-event-btn" onclick="deleteUserEvent('${e.id}')">&times;</span></div>
+                                         </div>`;
+                        });
+                        tableHtml += `<td style="position: relative;">${cellHtml}</td>`;
+                    }
+                    tableHtml += `</tr>`;
+                }
+                tableHtml += '</tbody></table>';
+                calendarContainer.innerHTML = tableHtml;
+            }
+
+            function renderMonthView(date) {
+                const year = date.getFullYear(); const month = date.getMonth();
+                const firstDay = new Date(year, month, 1); const lastDay = new Date(year, month + 1, 0);
+                const startDay = new Date(firstDay); startDay.setDate(firstDay.getDate() - firstDay.getDay());
+                let tableHtml = `<table class="month-view"><thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead><tbody>`;
+                let currentDatePointer = new Date(startDay);
+                while (currentDatePointer.getMonth() === month || currentDatePointer < firstDay || currentDatePointer.getDay() !== 0) {
+                    tableHtml += `<tr>`;
+                    for (let i = 0; i < 7; i++) {
+                        const isCurrentMonth = currentDatePointer.getMonth() === month;
+                        tableHtml += `<td class="${isCurrentMonth ? 'current-month' : 'other-month'}"><div class="day-number">${currentDatePointer.getDate()}</div>`;
+                        let cellHtml = '';
+                        getEventsForDate(currentDatePointer).sort((a,b) => (a.startTime || '0').localeCompare(b.startTime || '0')).forEach(e => cellHtml += `<div class="event ${e.type}" title="${e.title}">${e.displayTime ? `<span class="event-time">${e.displayTime}</span>` : ''} ${e.title}</div>`);
+                        tableHtml += `<div class="day-content">${cellHtml}</div></td>`;
+                        currentDatePointer.setDate(currentDatePointer.getDate() + 1);
+                    }
+                    tableHtml += `</tr>`;
+                    if (currentDatePointer > lastDay && currentDatePointer.getDay() === 0) break;
+                }
+                tableHtml += '</tbody></table>';
+                calendarContainer.innerHTML = tableHtml;
+            }
+
+            window.deleteUserEvent = (eventId) => { allEvents = allEvents.filter(e => e.id !== eventId); render(); };
+
+            function populateSelectors() {
+                [startHour, endHour].forEach(select => {
+                    for (let i = 1; i <= 12; i++) select.add(new Option(String(i).padStart(2, '0'), i));
+                });
+                [startMinute, endMinute].forEach(select => {
+                    for (let i = 0; i < 60; i+=5) select.add(new Option(String(i).padStart(2, '0'), i));
+                });
+            }
+
+            addBtn.addEventListener('click', () => {
+                const date = scheduleDateInput.value;
+                const title = scheduleTitleInput.value.trim();
+                if (!date || !title) { alert('날짜와 내용을 모두 입력해주세요.'); return; }
+                const get24HourTime = (ampm, hour, minute) => {
+                    hour = parseInt(hour);
+                    if (ampm === '오후' && hour !== 12) hour += 12;
+                    if (ampm === '오전' && hour === 12) hour = 0;
+                    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+                };
+                const startTime = get24HourTime(startAmPm.value, startHour.value, startMinute.value);
+                const endTime = get24HourTime(endAmPm.value, endHour.value, endMinute.value);
+                if (startTime >= endTime) { alert('종료 시간은 시작 시간보다 나중이어야 합니다.'); return; }
+                const displayTime = `${startAmPm.value} ${startHour.value}:${String(startMinute.value).padStart(2, '0')}`;
+                allEvents.push({ id: `user-${eventIdCounter++}`, date, title, type: 'user', startTime, endTime, displayTime });
+                scheduleTitleInput.value = '';
+                render();
+            });
+
+            function loadScrappedItems() {
+                const scrappedIds = new Set(JSON.parse(localStorage.getItem('scrappedItems') || '[]'));
+                scrapList.innerHTML = '';
+
+                scrappedIds.forEach(id => {
+                    const item = ITEMS.find(i => i.id === id);
+                    if (item) {
+                        const li = document.createElement('li');
+                        li.dataset.id = item.id;
+                        li.innerHTML = `<a href="${item.link}" target="_blank">${item.title}</a><button class="delete-btn">삭제</button>`;
+                        scrapList.appendChild(li);
+                    }
+                });
+            }
+
+            scrapList.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const listItem = e.target.closest('li');
+                    const id = listItem.dataset.id;
+
+                    let scrappedIds = Array.from(new Set(JSON.parse(localStorage.getItem('scrappedItems') || '[]')));
+                    scrappedIds = scrappedIds.filter(scrappedId => scrappedId !== id);
+                    localStorage.setItem('scrappedItems', JSON.stringify(scrappedIds));
+
+                    listItem.remove();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => { if (currentView === 'week') currentDate.setDate(currentDate.getDate() - 7); else currentDate.setMonth(currentDate.getMonth() - 1); render(); });
+            nextBtn.addEventListener('click', () => { if (currentView === 'week') currentDate.setDate(currentDate.getDate() + 7); else currentDate.setMonth(currentDate.getMonth() + 1); render(); });
+            weekViewBtn.addEventListener('click', () => { currentView = 'week'; render(); });
+            monthViewBtn.addEventListener('click', () => { currentView = 'month'; render(); });
+
+            populateSelectors();
+            loadScrappedItems();
+            render();
+        });
+    </script>
+</body>
+</html>

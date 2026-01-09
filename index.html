@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>경상국립대 정보 플랫폼</title>
+  <meta name="description" content="경상국립대학교 관련 동아리/취업/공모전/서포터즈/창업/교육 정보를 카테고리별로 모아 보여주는 정보 플랫폼" />
+  <style>
+    :root {
+      --bg: #f9f9f9; --panel: #ffffff; --card: #ffffff;
+      --text: #212529; --muted: #6c757d; --line: #dee2e6;
+      --accent: #003366; --good: #28a745; --warn: #ffc107; --bad: #dc3545;
+      --shadow: 0 4px 12px rgba(0, 0, 0, .08); --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; color:var(--text); line-height:1.5;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", Helvetica, Arial;
+      background-color: var(--bg);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:26px 18px 70px}
+    header{
+      position: relative; /* 자식 요소의 absolute 위치 기준 */
+      border:1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+    }
+    .headTop{display:flex; gap:14px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap}
+    h1{margin:0; font-size:24px; letter-spacing:-.2px; color: var(--accent);}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:13px}
+    .stats{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+    .pill{
+      border:1px solid var(--line);
+      background: #f1f3f5;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .pill b{color:var(--text)}
+    .tabs{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: #f1f3f5;
+      color:var(--muted);
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:bold;
+      font-size:12.5px;
+      user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .button-link.mypage {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+    }
+
+    .panel{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:14px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .controls{
+      display:grid;
+      grid-template-columns: 1.4fr .7fr .7fr .7fr;
+      gap:10px;
+    }
+    @media (max-width:900px){ .controls{grid-template-columns:1fr 1fr;} }
+    @media (max-width:520px){ .controls{grid-template-columns:1fr;} }
+    label{font-size:12px; color:var(--muted)}
+    .field{display:flex; flex-direction:column; gap:6px}
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      background: #f8f9fa;
+      color:var(--text);
+      outline:none;
+    }
+    input::placeholder{color:#adb5bd}
+    .row{margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+    .btns{display:flex; gap:8px; flex-wrap:wrap}
+    button, .button-link {
+      cursor:pointer; border-radius:8px; border:1px solid var(--line);
+      background: #f1f3f5; color:var(--text);
+      padding:10px 12px; font-weight:bold; font-size:12px;
+      text-decoration: none; display: inline-block;
+    }
+    button.primary, .button-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .meta{color:var(--muted); font-size:12px}
+
+    .grid{margin-top:14px; display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
+    @media (max-width:980px){ .grid{grid-template-columns: repeat(2, 1fr);} }
+    @media (max-width:620px){ .grid{grid-template-columns: 1fr;} }
+
+    .card{
+      border:1px solid var(--line);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+    .topline{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center}
+    .badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+    .badge{
+      font-size:11px; padding:5px 8px; border-radius:999px;
+      border:1px solid var(--line);
+      background: #f1f3f5;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .badge.good{border-color: var(--good); color:var(--good); background: rgba(40,167,69,.1);}
+    .badge.warn{border-color: var(--warn); color:#856404; background: rgba(255,193,7,.15);}
+    .badge.bad{border-color: var(--bad); color:var(--bad); background: rgba(220,53,69,.1);}
+    .badge.tag{border-color: var(--accent); color:var(--accent); background: rgba(0,51,102,.08);}
+    .card h3{margin:10px 0 6px; font-size:16px; letter-spacing:-.2px}
+    .desc{margin:0; color:var(--muted); font-size:13px}
+
+    .kv{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:8px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .kv div{
+      border:1px dashed var(--line);
+      border-radius:8px;
+      padding:8px 10px;
+      background: #f8f9fa;
+    }
+    .kv b{color:var(--text)}
+    .actions{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap}
+    .link, .scrap-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      text-decoration:none; padding:9px 10px; border-radius:8px;
+      border:1px solid var(--line); background: #f1f3f5;
+      font-weight:bold; font-size:12px; color: var(--text);
+      cursor: pointer;
+    }
+    .link.primary{ background: var(--accent); border-color: var(--accent); color: white; }
+    .scrap-btn.scrapped { background: var(--warn); color: #5b4600; border-color: var(--warn); }
+    .empty{
+      margin-top:14px;
+      border:1px dashed var(--line);
+      border-radius: var(--radius);
+      padding:18px;
+      text-align:center;
+      color:var(--muted);
+      background: #f8f9fa;
+    }
+    footer{margin-top:18px; color:var(--muted); font-size:12px; text-align:center; opacity:.9}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="headTop">
+        <div>
+          <h1>경상국립대 정보 플랫폼</h1>
+          <p class="sub">카테고리 탭을 누르면 해당 정보만 모아서 보여줘요. (동아리 탭은 GNU 관련 공지/모집 중심)</p>
+        </div>
+        <div class="stats" aria-label="요약">
+          <div class="pill">오늘: <b id="todayText">-</b></div>
+          <div class="pill">총 항목: <b id="totalCount">0</b></div>
+          <div class="pill">현재 탭: <b id="tabName">전체</b></div>
+          <div class="pill">표시: <b id="shownCount">0</b></div>
+        </div>
+      </div>
+      <a href="templates/mypage.html" class="button-link mypage">마이페이지</a>
+      <nav class="tabs" id="tabs" aria-label="카테고리 탭"></nav>
+    </header>
+
+    <section class="panel" aria-label="검색/필터">
+      <div class="controls">
+        <div class="field">
+          <label for="q">검색</label>
+          <input id="q" placeholder="예: 동아리, 취업, 공모전, 서포터즈, 창업, 교육…" />
+        </div>
+        <div class="field">
+          <label for="status">상태</label>
+          <select id="status">
+            <option value="전체">전체</option>
+            <option value="진행중">진행중</option>
+            <option value="마감임박">마감임박</option>
+            <option value="마감">마감</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">정렬</label>
+          <select id="sort">
+            <option value="deadlineAsc">마감 임박 순</option>
+            <option value="newest">등록 최신 순</option>
+            <option value="orgAsc">기관/회사 가나다</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="onlySoon">마감임박만</label>
+          <select id="onlySoon">
+            <option value="off">아니오</option>
+            <option value="on">D-7 이내만</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="btns">
+          <button class="primary" id="reset">초기화</button>
+          <button id="copyDataHint">데이터 추가 방법</button>
+        </div>
+        <div class="meta">
+          팁: “동아리”는 GNU 공지/모집, 나머지는 일반 정보도 섞어두었어요(원하면 전부 GNU로 맞춰줄 수도 있어요).
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <div class="grid" id="grid" aria-label="결과 목록"></div>
+      <div class="empty" id="empty" hidden>
+        이 카테고리/조건에 해당하는 정보가 없어요. 필터를 바꿔보거나 데이터를 추가해 주세요.
+      </div>
+    </main>
+
+    <footer>© <span id="year"></span> 경상국립대 정보 플랫폼 (템플릿)</footer>
+  </div>
+
+<script>
+  const CATEGORIES = ["전체","동아리","인턴","공모전","서포터즈","창업","교육서비스"];
+  let ITEMS = [
+    { id:"gnu-club-job-2025", category:"동아리", title:"[진로취업] 2025학년도 GNU취업동아리 모집 안내", org:"경상국립대학교 진로취업지원실", region:"GNU", deadline:"", posted:"2025-03-18", tags:["GNU","취업동아리","지원금","스터디"], desc:"동일한 취업 목표 학생들이 동아리 결성 → 취업정보 공유/역량 강화. 활동지원금/스터디룸 등 지원(세부는 원문 확인).", link:"https://www.gnu.ac.kr/main/na/ntt/selectNttInfo.do?mi=&nttSn=2270854", source:"GNU 공식 공지" },
+    { id:"gnu-club-creative-2025", category:"동아리", title:"2025학년도 GNU 창의·융합동아리 모집 안내", org:"(학과 공지 예시) 경상국립대 세라믹공학과", region:"GNU", deadline:"", posted:"2025-05-16", tags:["GNU","창의융합","팀프로젝트","재학생"], desc:"재학생 팀 단위 참여형 프로그램(신청기간/요건/제출서류는 공지 원문 확인).", link:"https://ceramic.gnu.ac.kr/bbs/board.php?bo_table=sub5_2&wr_id=1679", source:"학과 공지(gnu.ac.kr 계열)" },
+    { id:"gnu-club-street-recruit-2025-2", category:"동아리", title:"2025-2학기 총동아리연합회 가두모집(학내 차량 통제) 안내", org:"경상국립대학교 학생과", region:"GNU", deadline:"2025-09-11", posted:"2025-09-09", tags:["GNU","동아리모집","가두모집","행사"], desc:"총동아리연합회 소속 동아리 부원 모집 홍보/체험 행사 관련 안내(행사일정/장소는 원문 참고).", link:"https://www.gnu.ac.kr/main/na/ntt/selectNttInfo.do?bbsId=1028&calAt=Y&mi=&nttSn=3376841", source:"GNU 공식 공지" },
+    { id:"gnu-club-union-2026", category:"동아리", title:"2026학년도 제42대 동아리연합회 집행부(또는 신입부원) 모집 안내", org:"경상국립대학교 동아리연합회(인스타그램 공지)", region:"GNU", deadline:"2026-01-09", posted:"2026-01-01", tags:["GNU","동아리연합회","모집"], desc:"모집기간 2026-01-01 ~ 2026-01-09(23:59) 표기(세부 역할/지원은 원문 확인).", link:"https://www.instagram.com/p/DRvxhrzEgkO/", source:"공식 SNS 공지" },
+    { id:"gnu-club-list", category:"동아리", title:"GNU 중앙동아리 목록(분과별 동아리 정보)", org:"경상국립대학교 누리집", region:"GNU", deadline:"", posted:"", tags:["GNU","중앙동아리","목록"], desc:"동아리명/분과/활동소개 등 확인용 페이지(모집은 각 동아리/공지로 확인).", link:"https://www.gnu.ac.kr/main/cm/cntnts/cntntsView.do?cntntsId=1181&mi=1335", source:"GNU 공식 페이지" },
+    { id:"intern-hf-2026h1", category:"인턴", title:"한국주택금융공사 2026 상반기 체험형 인턴 채용", org:"한국주택금융공사(HF)", region:"전국(공고 참고)", deadline:"2026-01-16", posted:"2025-12-31", tags:["공기업","체험형인턴","HF"], desc:"채용공고/직무기술서 등은 원문 확인.", link:"https://www.hf.go.kr/ko/sub05/sub05_07_03.do?articleNo=599643&mode=view&title=2026%EB%85%84%EB%8F%84+%EC%83%81%EB%B0%98%EA%B8%B0+%EC%B2%B4%ED%97%98%ED%98%95+%EC%9D%B8%ED%84%B4+%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0", source:"HF 공식 공고" },
+    { id:"contest-changbi-2026", category:"공모전", title:"2026 창비 스토리 공모전(안내)", org:"창비(안내 게시)", region:"-", deadline:"2026-02-01", posted:"", tags:["스토리","소설","상금"], desc:"세부 요강/제출 방식은 원문 확인.", link:"https://linkareer.com/activity/291941", source:"공모전 안내" },
+    { id:"support-kb-2026", category:"서포터즈", title:"KB국민은행 2026 상반기 청년 디지털 서포터즈 모집(안내)", org:"KB국민은행", region:"원문 참고", deadline:"2026-01-16", posted:"2026-01-06", tags:["금융","디지털","서포터즈"], desc:"지원 방식/혜택은 원문 확인.", link:"https://linkareer.com/activity/293218", source:"모집 안내" },
+    { id:"startup-bizinfo-2026", category:"창업", title:"2026년 초기창업패키지(딥테크 특화형) 창업기업 모집", org:"중소벤처기업부/창업진흥원(기업마당)", region:"전국", deadline:"2026-01-27", posted:"2026-01-07", tags:["초기창업","딥테크","지원"], desc:"신청기간/자격/접수는 원문 확인.", link:"https://www.bizinfo.go.kr/web/lay1/bbs/S1T12C128/AS/74/view.do?pblancId=PBLN_000000000117173", source:"기업마당" },
+    { id:"edu-work24-kdigital", category:"교육서비스", title:"Work24 K-디지털 아카데미(훈련 찾기/신청)", org:"고용24(Work24)", region:"과정별 상이", deadline:"", posted:"", tags:["KDT","국비","훈련"], desc:"과정/회차/지역은 원문에서 필터링해서 확인.", link:"https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6", source:"Work24" }
+  ];
+
+  const $ = (s) => document.querySelector(s);
+  const grid = $("#grid");
+  const empty = $("#empty");
+  let activeCategory = "전체";
+  let scrappedItems = new Set(JSON.parse(localStorage.getItem('scrappedItems') || '[]'));
+
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,"0");
+  const dd = String(today.getDate()).padStart(2,"0");
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  $("#todayText").textContent = todayStr;
+  $("#year").textContent = yyyy;
+
+  function safeText(x){ return (x ?? "").toString(); }
+  function escapeHtml(str){ return safeText(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+  function escapeAttr(str){ return escapeHtml(safeText(str).trim()); }
+  function parseDate(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, (m-1), d); }
+  function daysUntil(dateStr){ if(!dateStr) return null; const t = parseDate(todayStr); const d = parseDate(dateStr); return Math.ceil((d - t) / (1000*60*60*24)); }
+  function autoStatus(it){ if(it.status) return it.status; const d = it.deadline ? daysUntil(it.deadline) : null; if(d === null) return "진행중"; if(d < 0) return "마감"; if(d <= 7) return "마감임박"; return "진행중"; }
+  function statusBadge(status, dday){ if(status === "마감") return ["badge bad", "마감"]; if(dday !== null && dday >= 0 && dday <= 7) return ["badge warn", `D-${dday}`]; if(status === "마감임박") return ["badge warn", "마감임박"]; return ["badge good", status || "진행중"]; }
+
+  function renderTabs(){
+    const tabs = $("#tabs");
+    tabs.innerHTML = "";
+    for(const c of CATEGORIES){
+      const btn = document.createElement("button");
+      btn.className = "tab";
+      btn.type = "button";
+      btn.textContent = c;
+      btn.setAttribute("aria-selected", c === activeCategory ? "true" : "false");
+      btn.addEventListener("click", ()=>{ activeCategory = c; $("#tabName").textContent = c; renderTabs(); render(); });
+      tabs.appendChild(btn);
+    }
+  }
+
+  function render(){
+    const q = $("#q").value.trim().toLowerCase();
+    const statusFilter = $("#status").value;
+    const sort = $("#sort").value;
+    const onlySoon = $("#onlySoon").value;
+
+    let list = ITEMS.map(it => ({...it, status: autoStatus(it)}));
+
+    if(activeCategory !== "전체") list = list.filter(it => it.category === activeCategory);
+    if(statusFilter !== "전체") list = list.filter(it => it.status === statusFilter);
+    if(onlySoon === "on") list = list.filter(it => { const d = it.deadline ? daysUntil(it.deadline) : null; return d !== null && d >= 0 && d <= 7; });
+    if(q) list = list.filter(it => { const blob = [it.title, it.org, it.region, it.category, it.status, (it.tags||[]).join(" "), it.desc, it.source].map(safeText).join(" ").toLowerCase(); return blob.includes(q); });
+
+    if(sort === "deadlineAsc") list.sort((a,b)=>{ const da = a.deadline ? parseDate(a.deadline).getTime() : Infinity; const db = b.deadline ? parseDate(b.deadline).getTime() : Infinity; return da - db; });
+    else if(sort === "newest") list.sort((a,b)=>{ const pa = a.posted ? parseDate(a.posted).getTime() : 0; const pb = b.posted ? parseDate(b.posted).getTime() : 0; return pb - pa; });
+    else if(sort === "orgAsc") list.sort((a,b)=> safeText(a.org).localeCompare(safeText(b.org), "ko"));
+
+    $("#totalCount").textContent = ITEMS.length;
+    $("#shownCount").textContent = list.length;
+
+    grid.innerHTML = "";
+    empty.hidden = list.length !== 0;
+
+    for(const it of list){
+      const dday = it.deadline ? daysUntil(it.deadline) : null;
+      const [badgeClass, badgeText] = statusBadge(it.status, dday);
+      const tags = (it.tags || []).slice(0, 6).map(t => `<span class="badge tag">#${escapeHtml(t)}</span>`).join("");
+      const isScrapped = scrappedItems.has(it.id);
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="topline">
+          <div class="badges">
+            <span class="badge">${escapeHtml(it.category || "기타")}</span>
+            <span class="${badgeClass}">${escapeHtml(badgeText)}</span>
+          </div>
+          <span class="badge">${escapeHtml(it.region || "지역 미정")}</span>
+        </div>
+        <h3>${escapeHtml(it.title || "(제목 없음)")}</h3>
+        <p class="desc">${escapeHtml(it.desc || "")}</p>
+        <div class="kv" role="list">
+          <div role="listitem"><b>기관/회사</b><br/>${escapeHtml(it.org || "-")}</div>
+          <div role="listitem"><b>마감</b><br/>${it.deadline ? escapeHtml(it.deadline) : "원문 확인"}</div>
+          <div role="listitem"><b>등록</b><br/>${it.posted ? escapeHtml(it.posted) : "-"}</div>
+          <div role="listitem"><b>출처</b><br/>${escapeHtml(it.source || "링크")}</div>
+        </div>
+        <div class="badges" style="margin-top:10px;">${tags}</div>
+        <div class="actions">
+          <a class="link primary" href="${escapeAttr(it.link || "#")}" target="_blank" rel="noopener noreferrer">원문 보기</a>
+          <button class="scrap-btn ${isScrapped ? 'scrapped' : ''}" data-id="${it.id}">${isScrapped ? '스크랩 완료' : '스크랩'}</button>
+          <a class="link" href="#" data-copy="${escapeAttr(it.link || "")}">링크 복사</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+
+    grid.querySelectorAll("a[data-copy]").forEach(a=>{
+      a.addEventListener("click", async (e)=>{
+        e.preventDefault();
+        const url = a.getAttribute("data-copy") || "";
+        if(!url) return alert("복사할 링크가 없어요.");
+        try{ await navigator.clipboard.writeText(url); alert("링크를 복사했어요!"); }
+        catch{ prompt("아래 링크를 복사하세요:", url); }
+      });
+    });
+
+    grid.querySelectorAll(".scrap-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (scrappedItems.has(id)) {
+          scrappedItems.delete(id);
+          btn.textContent = '스크랩';
+          btn.classList.remove('scrapped');
+        } else {
+          scrappedItems.add(id);
+          btn.textContent = '스크랩 완료';
+          btn.classList.add('scrapped');
+        }
+        localStorage.setItem('scrappedItems', JSON.stringify(Array.from(scrappedItems)));
+      });
+    });
+  }
+
+  ["q","status","sort","onlySoon"].forEach(id=>{ $("#"+id).addEventListener("input", render); $("#"+id).addEventListener("change", render); });
+  $("#reset").addEventListener("click", ()=>{ $("#q").value = ""; $("#status").value = "전체"; $("#sort").value = "deadlineAsc"; $("#onlySoon").value = "off"; activeCategory = "전체"; $("#tabName").textContent = "전체"; renderTabs(); render(); });
+  $("#copyDataHint").addEventListener("click", ()=>{ alert(`데이터 추가는 ITEMS 배열에 아래 형식으로 복붙하면 돼요.\n\n{ id: "unique-id", category: "동아리", title: "제목", org: "기관/회사", region: "GNU/온라인/진주/가좌 등", deadline: "YYYY-MM-DD", posted: "YYYY-MM-DD", tags: ["키워드1"], desc: "요약", link: "원문링크", source: "출처" }`); });
+
+  renderTabs();
+  render();
+</script>
+</body>
+</html>
